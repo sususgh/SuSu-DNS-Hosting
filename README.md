@@ -77,6 +77,10 @@
 
 已整理首期官方软件栈、Windows/Linux 支持边界、缺失程序清单和实施顺序：[软件组件选型与缺口清单](docs/software-stack.md)。该文档是实施基线，不代表组件已集成或生产验收通过。
 
+## 安装与下载
+
+当前提供 Debian/Windows 主机环境准备脚本，但**尚未发布可运行的 SuSu DNS 产品安装包**。请先阅读 [安装与下载说明](docs/INSTALLATION.md)。源码可通过 GitHub 的 Code → Download ZIP 获取；正式产品包将在首个通过测试的 GitHub Release 中发布。
+
 ## 参与开发
 
 欢迎提交 Issue 和 Pull Request。生产环境部署前请先阅读安全与地区部署文档。
