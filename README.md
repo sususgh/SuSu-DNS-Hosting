@@ -47,7 +47,7 @@
 | 德国 | 欧洲中部覆盖 | 规划中 |
 | 其他国家/地区 | 通过节点清单扩展 | 可扩展，待部署 |
 
-详见 [地区节点规划](config/regions.example.yml) 和 [中国大陆部署说明](docs/china-mainland.md)。
+详见 [地区节点规划](config/regions.example.yml)、[中国大陆部署说明](docs/china-mainland.md) 和 [DNS 污染与 HTTPS 劫持防护基线](docs/security-dns-https.md)。
 
 ## 重要说明
 
