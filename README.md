@@ -79,7 +79,7 @@
 
 ## 安装与下载
 
-当前提供 Debian/Windows 主机环境准备脚本，但**尚未发布可运行的 SuSu DNS 产品安装包**。请先阅读 [安装与下载说明](docs/INSTALLATION.md)。源码可通过 GitHub 的 Code → Download ZIP 获取；正式产品包将在首个通过测试的 GitHub Release 中发布。
+**下载后再运行：** 打开 [GitHub ZIP 下载](https://github.com/sususgh/SuSu-DNS-Hosting/archive/refs/heads/main.zip)，解压后，Windows 用户双击 `RUN-WINDOWS.bat`（建议管理员运行）；Debian 12/13 用户在目录内执行 `sudo bash RUN-LINUX.sh`。详细步骤见 [下载、解压、运行指南](DOWNLOAD-AND-RUN.md)。注意：当前脚本只准备 Docker 主机环境，**尚未发布可运行的 SuSu DNS 产品安装包**。
 
 ## 参与开发
 
