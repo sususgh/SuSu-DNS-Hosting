@@ -1,0 +1,80 @@
+# SuSu DNS global node inventory template.
+# Copy to regions.yml for a private deployment and replace placeholders.
+# Never commit credentials, private keys, TSIG secrets, or production IPs.
+# "planned" means no server has been provisioned or tested.
+
+regions:
+  CN:
+    display_name: China Mainland
+    priority: critical
+    status: planned
+    networks_to_test: [telecom, unicom, mobile]
+    nodes:
+      - name: cn-east-1
+        city: "华东（待选择城市/云区域）"
+        provider: "待选择大陆云厂商/机房"
+        ipv4: null
+        ipv6: null
+        status: planned
+      - name: cn-north-1
+        city: "华北（待选择城市/云区域）"
+        provider: "待选择大陆云厂商/机房"
+        ipv4: null
+        ipv6: null
+        status: planned
+
+  US:
+    display_name: United States
+    priority: high
+    status: planned
+    nodes:
+      - name: us-east-1
+        city: "待选择"
+        provider: "待选择"
+        ipv4: null
+        ipv6: null
+        status: planned
+      - name: us-west-1
+        city: "待选择"
+        provider: "待选择"
+        ipv4: null
+        ipv6: null
+        status: planned
+
+  FR:
+    display_name: France
+    priority: high
+    status: planned
+    nodes:
+      - name: fr-1
+        city: "待选择"
+        provider: "待选择"
+        ipv4: null
+        ipv6: null
+        status: planned
+
+  DE:
+    display_name: Germany
+    priority: high
+    status: planned
+    nodes:
+      - name: de-1
+        city: "待选择"
+        provider: "待选择"
+        ipv4: null
+        ipv6: null
+        status: planned
+
+  # Add any ISO 3166-1 alpha-2 country code as a new region.
+  # Example:
+  # JP:
+  #   display_name: Japan
+  #   priority: normal
+  #   status: planned
+  #   nodes:
+  #     - name: jp-1
+  #       city: "待选择"
+  #       provider: "待选择"
+  #       ipv4: null
+  #       ipv6: null
+  #       status: planned
