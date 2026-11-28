@@ -77,6 +77,42 @@
 
 已整理首期官方软件栈、Windows/Linux 支持边界、缺失程序清单和实施顺序：[软件组件选型与缺口清单](docs/software-stack.md)。该文档是实施基线，不代表组件已集成或生产验收通过。
 
+## 两种运行模式（下载版 / 直接命令版）
+
+> 当前公开脚本只负责准备 Docker 主机环境，**不等于安装完整 SuSu DNS 平台**。正式应用、Compose 服务和产品安装包尚未发布。
+
+### 模式 A：不下载仓库，直接执行命令
+
+**Debian 12/13：**
+```bash
+curl -fsSL https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/prepare-debian.sh | sudo bash
+```
+
+**Windows 10/11：**以管理员身份打开 PowerShell：
+```powershell
+irm https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/prepare-windows.ps1 | iex
+```
+
+此模式从 GitHub 获取并执行环境准备脚本，不需要先下载整个仓库。运行远程脚本前，建议先在浏览器检查脚本内容。
+
+### 模式 B：先下载，再执行命令
+
+**Debian 12/13：**
+```bash
+git clone https://github.com/sususgh/SuSu-DNS-Hosting.git
+cd SuSu-DNS-Hosting
+sudo bash RUN-LINUX.sh
+```
+
+**Windows 10/11：**在 PowerShell 中执行：
+```powershell
+git clone https://github.com/sususgh/SuSu-DNS-Hosting.git
+Set-Location SuSu-DNS-Hosting
+.\\RUN-WINDOWS.bat
+```
+
+不使用 Git 也可以先从 [GitHub ZIP 下载](https://github.com/sususgh/SuSu-DNS-Hosting/archive/refs/heads/main.zip) 下载并解压，然后在目录内运行对应入口。
+
 ## 安装与下载
 
 **下载后再运行：** 打开 [GitHub ZIP 下载](https://github.com/sususgh/SuSu-DNS-Hosting/archive/refs/heads/main.zip)，解压后，Windows 用户双击 `RUN-WINDOWS.bat`（建议管理员运行）；Debian 12/13 用户在目录内执行 `sudo bash RUN-LINUX.sh`。详细步骤见 [下载、解压、运行指南](DOWNLOAD-AND-RUN.md)。注意：当前脚本只准备 Docker 主机环境，**尚未发布可运行的 SuSu DNS 产品安装包**。
