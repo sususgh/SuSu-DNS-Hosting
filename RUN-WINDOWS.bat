@@ -2,18 +2,19 @@
 setlocal
 cd /d "%~dp0"
 echo ==========================================
-echo SuSu DNS - Windows host preparation
+echo SuSu DNS - Windows installation
 echo ==========================================
-echo This prepares Docker prerequisites only.
-echo It does NOT install the SuSu DNS application.
-echo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\prepare-windows.ps1"
 if errorlevel 1 (
-  echo.
-  echo Preparation failed. Read the error above.
+  echo Preparation failed. If Docker Desktop was just installed, launch it and rerun this file.
   pause
   exit /b 1
 )
-echo.
-echo Finished. If Docker Desktop was installed, launch it and reboot if requested.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\install.ps1"
+if errorlevel 1 (
+  echo Installation failed. Read the error above.
+  pause
+  exit /b 1
+)
+echo Installation command finished. Check http://127.0.0.1:8080
 pause
