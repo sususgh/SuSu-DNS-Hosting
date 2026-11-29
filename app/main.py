@@ -89,7 +89,11 @@ async def list_zones(): return await pdns("GET","/servers/localhost/zones")
 
 @app.post("/api/zones",status_code=201,dependencies=[Depends(require_admin)])
 async def create_zone(p:ZoneCreate):
-    return await pdns("POST","/servers/localhost/zones",json={"name":p.name,"kind":"Native","nameservers":p.nameservers})
+    zone = await pdns("POST","/servers/localhost/zones",json={"name":p.name,"kind":"Native","nameservers":p.nameservers})
+    soa_name = p.name
+    soa_content = f"{p.nameservers[0]} hostmaster.{p.name} 1 10800 3600 604800 3600"
+    await pdns("PATCH","/servers/localhost/zones/"+quote(soa_name,safe=""),json={"rrsets":[{"name":soa_name,"type":"SOA","ttl":3600,"changetype":"REPLACE","records":[{"content":soa_content,"disabled":False}]}]})
+    return zone
 
 @app.get("/api/zones/{zone_id}",dependencies=[Depends(require_admin)])
 async def get_zone(zone_id:str): return await pdns("GET","/servers/localhost/zones/"+quote(zone_id,safe=""))
