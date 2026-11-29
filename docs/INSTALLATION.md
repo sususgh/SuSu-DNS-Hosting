@@ -5,7 +5,7 @@
 ## Linux Debian 12/13
 ```bash
 sudo bash scripts/prepare-debian.sh
-bash scripts/install.sh
+sudo bash scripts/install.sh
 ```
 
 ## Windows 10/11
