@@ -30,4 +30,4 @@ sudo bash scripts/install.sh
 6. 确认非托管域名不会被递归解析。
 7. 执行数据库备份并完成隔离恢复测试。
 
-当前不包含全球节点、DNSSEC 自动化、TSIG 主从同步或网站托管完整功能。参见 [MVP 状态](MVP-STATUS.md)。
+安装过程中断后不要删除项目目录或 Docker 数据卷。重新运行同一条一键安装命令即可恢复；Linux 会复用 `/opt/susu-dns-hosting`，Windows 会复用 `C:\\ProgramData\\SuSuDNSHosting`。故障日志和具体处理方式见 [安装故障排查](TROUBLESHOOTING.md)。\n\n当前不包含全球节点、DNSSEC 自动化、TSIG 主从同步或网站托管完整功能。参见 [MVP 状态](MVP-STATUS.md)。
