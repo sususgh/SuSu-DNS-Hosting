@@ -11,7 +11,7 @@
 - Web 控制台：管理员令牌登录、区域管理、A/AAAA/CNAME/MX/TXT/NS/SRV/CAA/PTR 记录提交。
 - Docker Compose：数据库持久化、服务依赖、健康检查、管理 API 默认仅绑定本机回环地址。
 - 运维脚本：Linux/Windows 安装、状态检查、数据库备份。
-- GitHub Actions：Python 语法和 Compose 配置检查。
+- GitHub Actions：Python 语法、DNS 输入校验测试和 Compose 配置检查。
 
 详细范围和验收边界见 [MVP 状态](docs/MVP-STATUS.md)。
 
