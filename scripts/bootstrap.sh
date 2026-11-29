@@ -68,6 +68,28 @@ else
   echo "[完成] 项目源码已保存到：$DEST"
 fi
 
+# Refresh only installer/runtime manifests from the current main branch.
+# Existing .env, custom data, and Docker volumes are never touched. Changed files
+# are backed up once before replacement.
+refresh_file() {
+  local relative="$1" target="$DEST/$1" temp_file="$DEST/$1.bootstrap-download"
+  mkdir -p "$(dirname "$target")"
+  local url="https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/$relative"
+  echo "[更新安装文件] $relative"
+  curl --fail --location --show-error --silent --connect-timeout 20 --max-time 180 \
+    --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
+    --output "$temp_file" "$url"
+  [[ -s "$temp_file" ]] || { echo "下载到空文件：$relative"; return 1; }
+  if [[ -f "$target" ]] && ! cmp -s "$target" "$temp_file"; then
+    cp -n "$target" "$target.pre-bootstrap"
+    echo "[备份] 原文件保存在 $target.pre-bootstrap"
+  fi
+  mv "$temp_file" "$target"
+}
+for relative in scripts/prepare-debian.sh scripts/install.sh compose.yaml app/Dockerfile .env.example; do
+  refresh_file "$relative"
+done
+
 cd "$DEST"
 if ! command -v docker >/dev/null 2>&1; then
   echo "[环境] 未检测到 Docker，开始准备 Debian Docker Engine。"
