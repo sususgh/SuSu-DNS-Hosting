@@ -49,7 +49,7 @@ if ($LASTEXITCODE -ne 0) { throw "Docker Compose could not start the services. C
 
 $Port = 8080
 $PortLine = Get-Content ".env" | Where-Object { $_ -match "^API_PORT=" } | Select-Object -Last 1
-if ($PortLine -match "^API_PORT=(d+)$") { $Port = [int]$Matches[1] }
+if ($PortLine -match "^API_PORT=(\d+)$") { $Port = [int]$Matches[1] }
 Write-Host "[4/4] Wait for API health check"
 $Healthy = $false
 for ($Attempt = 1; $Attempt -le 45; $Attempt++) {
