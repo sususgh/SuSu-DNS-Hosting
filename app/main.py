@@ -15,7 +15,7 @@ if len(ADMIN_TOKEN)<32: raise RuntimeError("ADMIN_API_TOKEN must be at least 32 
 if not PDNS_KEY: raise RuntimeError("PDNS_API_KEY must be set")
 app=FastAPI(title="SuSu DNS Hosting API",version="0.1.0",docs_url="/api/docs")
 app.mount("/static",StaticFiles(directory="static"),name="static")
-ZONE_RE=re.compile(r"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}\\.?$")
+ZONE_RE=re.compile(r"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}\.?$")
 TYPES={"A","AAAA","CNAME","MX","TXT","NS","SRV","CAA","PTR"}
 
 async def require_admin(authorization: str|None=Header(default=None)):
