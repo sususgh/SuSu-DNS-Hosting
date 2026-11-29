@@ -17,7 +17,7 @@ services:
       retries: 10
     networks: [backend]
   pdns:
-    image: powerdns/pdns-auth-49:latest
+    image: powerdns/pdns-auth-49:4.9.20
     restart: unless-stopped
     depends_on:
       db:
@@ -37,7 +37,6 @@ services:
       - --webserver-allow-from=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       - --local-address=0.0.0.0
       - --local-port=53
-      - --default-soa-content=ns1.example.invalid hostmaster.example.invalid 0 10800 3600 604800 3600
       - --disable-syslog=yes
       - --loglevel=4
     ports:
