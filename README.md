@@ -25,7 +25,7 @@
 git clone https://github.com/sususgh/SuSu-DNS-Hosting.git
 cd SuSu-DNS-Hosting
 sudo bash scripts/prepare-debian.sh
-bash scripts/install.sh
+sudo bash scripts/install.sh
 ```
 
 ### Windows 10/11
