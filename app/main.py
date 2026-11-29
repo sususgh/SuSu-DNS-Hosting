@@ -119,3 +119,13 @@ async def change_record(zone_id:str,p:RecordChange):
     except ValueError as exc: raise HTTPException(400,str(exc)) from exc
     await pdns("PATCH",path,json={"rrsets":[{"name":name,"type":p.type,"ttl":p.ttl,"changetype":"REPLACE","records":[{"content":p.content,"disabled":False}]}]})
     return {"status":"updated","name":name,"type":p.type}
+@app.delete("/api/zones/{zone_id}/records",dependencies=[Depends(require_admin)])
+async def delete_record(zone_id:str,name:str,type:Literal["A","AAAA","CNAME","MX","TXT","NS","SRV","CAA","PTR"]):
+    if name!="@" and not re.fullmatch(r"[a-zA-Z0-9_*.-]{1,253}",name):
+        raise HTTPException(400,"Invalid record name")
+    path="/servers/localhost/zones/"+quote(zone_id,safe="")
+    zone=await pdns("GET",path)
+    try: fqdn=record_fqdn(name.lower(),zone.get("name","").lower())
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+    await pdns("PATCH",path,json={"rrsets":[{"name":fqdn,"type":type,"changetype":"DELETE"}]})
+    return {"status":"deleted","name":fqdn,"type":type}
