@@ -49,7 +49,7 @@ try {
   }
 
   # Refresh installer/runtime manifests from current main, while preserving .env and data volumes.
-  $RelativeFiles = @("scripts/install.ps1", "scripts/prepare-windows.ps1", "compose.yaml", "app/Dockerfile", ".env.example")
+   $RelativeFiles = @("scripts/bootstrap.ps1", "scripts/install.ps1", "scripts/prepare-windows.ps1", "compose.yaml", "app/Dockerfile", ".env.example")
   foreach ($Relative in $RelativeFiles) {
     $Target = Join-Path $Dest $Relative
     $Parent = Split-Path -Parent $Target
