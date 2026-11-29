@@ -1,126 +1,89 @@
 # SuSu-DNS-Hosting
 
-**SuSu DNS Hosting** 是一个面向全球部署的自建权威 DNS 托管平台。项目采用“控制平面集中管理 + 多地区权威 DNS 节点分布式服务”的架构，优先保障中国大陆网络可达性，同时覆盖美国、法国、德国及后续扩展的国家和地区。
+**SuSu DNS Hosting** 是自主权威 DNS 托管平台，采用控制平面与 DNS 数据平面分离的架构。中国大陆优先规划，同时支持美国、法国、德国及其他地区扩展。
 
-> 当前仓库处于架构初始化阶段。仓库中的地区配置是部署规划模板，不代表相关国家/地区的服务器已经购买、部署或通过网络连通性测试。
+> 当前仓库已从纯架构文档进入可运行 MVP 阶段：提供 PowerDNS Authoritative、PostgreSQL、FastAPI 和基础 Web 控制台。MVP 尚未经过生产环境实机验收；地区节点仍是规划状态。
 
-## 目标
+## 当前已实现
 
-- 中国大陆优先：规划中国大陆境内权威 DNS 节点，针对电信、联通、移动等网络进行可达性与解析测试。
-- 全球覆盖：支持美国、法国、德国，并允许按配置扩展其他国家和地区。
-- 自主托管：使用自有服务器或合规云主机运行权威 DNS，不依赖单一 DNS 托管商。
-- 统一管理：提供 Web 控制台、REST API、用户权限、审计和自动化运维。
-- 高可用：主从权威 DNS、AXFR/IXFR 区域传送、健康检查、监控和备份。
-- 安全：DNSSEC、TSIG、最小权限、API 密钥保护、速率限制与 DDoS 缓解。
+- PowerDNS Authoritative + PostgreSQL：真实权威 DNS 服务基础。
+- FastAPI 控制面：健康检查、区域创建/列表/删除、DNS RRset 写入。
+- Web 控制台：管理员令牌登录、区域管理、A/AAAA/CNAME/MX/TXT/NS/SRV/CAA/PTR 记录提交。
+- Docker Compose：数据库持久化、服务依赖、健康检查、管理 API 默认仅绑定本机回环地址。
+- 运维脚本：Linux/Windows 安装、状态检查、数据库备份。
+- GitHub Actions：Python 语法和 Compose 配置检查。
 
-## 规划架构
+详细范围和验收边界见 [MVP 状态](docs/MVP-STATUS.md)。
 
-```text
-                    用户 / 域名注册商
-                           |
-                 NS 委派 + DNS 查询
-                           |
-       +-------------------+-------------------+
-       |                   |                   |
- 中国大陆节点          美国节点           欧洲节点
- (CN)                 (US)             (FR / DE)
-       |                   |                   |
-       +------ 主/辅助权威 DNS 集群 ------------+
-                           |
-                 控制平面 / REST API
-                           |
-              Web 控制台 + PostgreSQL
-```
+## 快速安装
 
-- **数据平面**：PowerDNS Authoritative 等权威 DNS 服务，负责对外回答域名查询。
-- **控制平面**：管理域名、记录、用户、API Key、区域同步与审计。
-- **区域同步**：主节点向辅助节点通过受 TSIG 保护的 AXFR/IXFR 同步区域。
-- **全球调度**：初期使用多个 NS 节点提供冗余；后续在具备网络和运营商条件时评估 Anycast/BGP。仅部署多台服务器并不等于 Anycast。
+### Linux Debian 12/13
 
-## 网站托管扩展
+下载 ZIP 或克隆仓库后：
 
-除 DNS 托管外，项目还规划提供一键网站部署能力：支持 ZIP 上传、GitHub 仓库构建、平台分配的二级域名、自定义域名/子域名绑定、HTTPS 自动证书、部署历史与回滚。首期优先实现静态网站；动态应用运行时需独立隔离和安全评审。详见 [网站托管架构与实施规范](docs/website-hosting.md)。该能力目前属于设计规划，尚未部署。
-
-## 地区部署优先级
-
-| 地区 | 目标 | 状态 |
-|---|---|---|
-| 中国大陆 | 国内网络优先、三大运营商测试 | 规划中 |
-| 美国 | 北美覆盖 | 规划中 |
-| 法国 | 欧洲西部覆盖 | 规划中 |
-| 德国 | 欧洲中部覆盖 | 规划中 |
-| 其他国家/地区 | 通过节点清单扩展 | 可扩展，待部署 |
-
-详见 [地区节点规划](config/regions.example.yml)、[中国大陆部署说明](docs/china-mainland.md) 和 [DNS 污染与 HTTPS 劫持防护基线](docs/security-dns-https.md)。
-
-## 重要说明
-
-1. **DNS 托管不等于公共递归 DNS**：本项目首先建设域名所有者使用的权威 DNS 托管服务，不会默认开放递归解析，避免成为开放解析器并被滥用。
-2. **不能只靠代码生成全球节点**：每个地区都需要真实服务器、固定公网 IPv4/IPv6、UDP/TCP 53 放行、运维监控和故障切换。
-3. **中国大陆节点必须实际部署在大陆网络**：海外节点无法替代大陆节点。需要选择可在当地合法提供服务的云厂商/机房，并按业务性质完成适用的备案、实名和网络合规要求。
-4. **当前没有虚构部署结果**：仓库创建成功不代表任何 DNS 节点已经上线。上线状态必须通过实际 DNS 查询和多运营商探测确认。
-
-## 计划路线
-
-- [x] 创建项目仓库与全球多地区架构说明
-- [x] 建立中国大陆优先部署规划
-- [ ] 实现控制平面 API 与数据库模型
-- [ ] 实现网站项目管理、静态站点一键部署与隔离构建
-- [ ] 实现平台二级域名、自定义域名/子域名绑定和 HTTPS 自动证书
-- [ ] 集成权威 DNS 引擎和区域管理
-- [ ] 实现 TSIG 保护的 AXFR/IXFR 辅助节点同步
-- [ ] 增加 DNSSEC、审计、监控和备份
-- [ ] 部署中国大陆、美国、法国、德国首批节点
-- [ ] 完成全球及中国三大运营商解析测试
-
-## 软件组件与缺口清单
-
-已整理首期官方软件栈、Windows/Linux 支持边界、缺失程序清单和实施顺序：[软件组件选型与缺口清单](docs/software-stack.md)。该文档是实施基线，不代表组件已集成或生产验收通过。
-
-## 两种运行模式（下载版 / 直接命令版）
-
-> 当前公开脚本只负责准备 Docker 主机环境，**不等于安装完整 SuSu DNS 平台**。正式应用、Compose 服务和产品安装包尚未发布。
-
-### 模式 A：不下载仓库，直接执行命令
-
-**Debian 12/13：**
-```bash
-curl -fsSL https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/prepare-debian.sh | sudo bash
-```
-
-**Windows 10/11：**以管理员身份打开 PowerShell：
-```powershell
-irm https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/prepare-windows.ps1 | iex
-```
-
-此模式从 GitHub 获取并执行环境准备脚本，不需要先下载整个仓库。运行远程脚本前，建议先在浏览器检查脚本内容。
-
-### 模式 B：先下载，再执行命令
-
-**Debian 12/13：**
 ```bash
 git clone https://github.com/sususgh/SuSu-DNS-Hosting.git
 cd SuSu-DNS-Hosting
-sudo bash RUN-LINUX.sh
+sudo bash scripts/prepare-debian.sh
+bash scripts/install.sh
 ```
 
-**Windows 10/11：**在 PowerShell 中执行：
+### Windows 10/11
+
+安装并启动 Docker Desktop（WSL 2 后端），然后：
+
 ```powershell
 git clone https://github.com/sususgh/SuSu-DNS-Hosting.git
 Set-Location SuSu-DNS-Hosting
-.\\RUN-WINDOWS.bat
+.\scripts\prepare-windows.ps1
+.\scripts\install.ps1
 ```
 
-不使用 Git 也可以先从 [GitHub ZIP 下载](https://github.com/sususgh/SuSu-DNS-Hosting/archive/refs/heads/main.zip) 下载并解压，然后在目录内运行对应入口。
+### 直接命令安装（不手动下载仓库）
 
-## 安装与下载
+Linux：
+```bash
+curl -fsSL https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/bootstrap.sh | sudo bash
+```
 
-**下载后再运行：** 打开 [GitHub ZIP 下载](https://github.com/sususgh/SuSu-DNS-Hosting/archive/refs/heads/main.zip)，解压后，Windows 用户双击 `RUN-WINDOWS.bat`（建议管理员运行）；Debian 12/13 用户在目录内执行 `sudo bash RUN-LINUX.sh`。详细步骤见 [下载、解压、运行指南](DOWNLOAD-AND-RUN.md)。注意：当前脚本只准备 Docker 主机环境，**尚未发布可运行的 SuSu DNS 产品安装包**。
+Windows 管理员 PowerShell：
+```powershell
+irm https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/bootstrap.ps1 | iex
+```
 
-## 参与开发
+### 安装完成后
 
-欢迎提交 Issue 和 Pull Request。生产环境部署前请先阅读安全与地区部署文档。
+- 控制台默认地址：`http://127.0.0.1:8080`
+- 管理员令牌：首次安装自动生成，保存在项目根目录 `.env` 的 `ADMIN_API_TOKEN` 中。
+- DNS 服务：对外提供 UDP/TCP 53。请先确保主机端口 53 未被其他服务占用。
+- 状态检查：Linux `bash scripts/doctor.sh`；Windows `.\scripts\doctor.ps1`。
+- 数据库备份：Linux `bash scripts/backup.sh`；Windows `.\scripts\backup.ps1`。
+
+## 重要安全说明
+
+1. **不要将管理 API 直接暴露到公网。** 默认只监听 127.0.0.1:8080；远程管理需先配置 HTTPS 反向代理、强认证和访问控制。
+2. 权威 DNS 与公共递归 DNS 是不同服务。本项目不开放公网递归，避免成为开放解析器。
+3. 首次安装会生成随机数据库密码、PowerDNS API Key 和管理员令牌。不要提交或分享 `.env`。
+4. 创建区域不等于域名已经上线。必须在注册商设置 NS 委派，并验证 UDP/TCP 53 的外部查询。
+5. PostgreSQL 初始化 SQL 只在空数据卷首次创建时运行。升级前必须备份，不要随意删除 `pdns-db` 数据卷。
+6. 当前尚未完成 DNSSEC 自动化、TSIG 主从同步、全球节点调度及静态网站托管。
+
+## 全球节点规划
+
+| 地区 | 目标 | 当前状态 |
+|---|---|---|
+| 中国大陆 | 电信/联通/移动覆盖 | 规划中，尚无真实节点 |
+| 美国 | 北美冗余 | 规划中 |
+| 法国 | 欧洲西部 | 规划中 |
+| 德国 | 欧洲中部 | 规划中 |
+| 其他地区 | 可扩展 | 待部署 |
+
+多地区节点必须配置真实服务器、公网地址、UDP/TCP 53 并完成外部探测后才能标记为 healthy。详见 [全球架构](docs/architecture.md)、[大陆部署](docs/china-mainland.md) 和 [DNS 安全基线](docs/security-dns-https.md)。
+
+## 网站托管路线
+
+ZIP/GitHub 导入、隔离构建、平台二级域名、自定义域名、HTTPS 自动证书和回滚仍属于后续开发，不在当前 MVP 能力范围内。设计见 [网站托管架构](docs/website-hosting.md)。
 
 ## License
 
-MIT（如仓库尚未添加 LICENSE 文件，请在 GitHub 中选择 MIT License 后提交）。
+MIT（请以仓库实际 LICENSE 文件为准）。
