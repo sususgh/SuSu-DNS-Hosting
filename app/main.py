@@ -70,7 +70,7 @@ class RecordChange(BaseModel):
     @classmethod
     def valid_content(cls,v):
         v=v.strip()
-        if "\\n" in v or "\\r" in v: raise ValueError("Record content must be one line")
+        if "\n" in v or "\r" in v: raise ValueError("Record content must be one line")
         return v
 
 @app.get("/")
@@ -105,6 +105,6 @@ async def change_record(zone_id:str,p:RecordChange):
     zone=await pdns("GET",path)
     zone_name=zone.get("name","").lower()
     name=zone_name if p.name=="@" else (p.name if p.name.endswith(".") else p.name+"."+zone_name)
-    if not name.endswith(zone_name): raise HTTPException(400,"Record must belong to this zone")
+    if name != zone_name and not name.endswith("." + zone_name): raise HTTPException(400,"Record must belong to this zone")
     await pdns("PATCH",path,json={"rrsets":[{"name":name,"type":p.type,"ttl":p.ttl,"changetype":"REPLACE","records":[{"content":p.content,"disabled":False}]}]})
     return {"status":"updated","name":name,"type":p.type}
