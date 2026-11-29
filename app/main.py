@@ -34,6 +34,13 @@ async def pdns(method,path="",**kwargs):
     if r.status_code==204 or not r.content: return None
     return r.json()
 
+def record_fqdn(record_name: str, zone_name: str) -> str:
+    zone_name = zone_name.rstrip(".") + "."
+    name = zone_name if record_name == "@" else (record_name if record_name.endswith(".") else record_name + "." + zone_name)
+    if name != zone_name and not name.endswith("." + zone_name):
+        raise ValueError("Record must belong to this zone")
+    return name
+
 class ZoneCreate(BaseModel):
     name:str=Field(min_length=3,max_length=254)
     nameservers:list[str]=Field(min_length=2,max_length=8)
@@ -108,7 +115,7 @@ async def change_record(zone_id:str,p:RecordChange):
     path="/servers/localhost/zones/"+quote(zone_id,safe="")
     zone=await pdns("GET",path)
     zone_name=zone.get("name","").lower()
-    name=zone_name if p.name=="@" else (p.name if p.name.endswith(".") else p.name+"."+zone_name)
-    if name != zone_name and not name.endswith("." + zone_name): raise HTTPException(400,"Record must belong to this zone")
+    try: name=record_fqdn(p.name,zone_name)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
     await pdns("PATCH",path,json={"rrsets":[{"name":name,"type":p.type,"ttl":p.ttl,"changetype":"REPLACE","records":[{"content":p.content,"disabled":False}]}]})
     return {"status":"updated","name":name,"type":p.type}
