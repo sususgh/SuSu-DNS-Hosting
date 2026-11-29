@@ -11,9 +11,9 @@
 - Web 控制台：管理员令牌登录、区域管理、A/AAAA/CNAME/MX/TXT/NS/SRV/CAA/PTR 记录提交。
 - Docker Compose：数据库持久化、服务依赖、健康检查、管理 API 默认仅绑定本机回环地址。
 - 运维脚本：Linux/Windows 安装、状态检查、数据库备份。
-- GitHub Actions：Python 语法、DNS 输入校验测试和 Compose 配置检查。
+- GitHub Actions：Python 语法、DNS 输入校验测试、Linux/Windows 安装脚本语法、Compose 配置和 API 镜像构建检查。
 
-详细范围和验收边界见 [MVP 状态](docs/MVP-STATUS.md)。
+详细范围和验收边界见 [MVP 状态](docs/MVP-STATUS.md)。安装中断后的恢复步骤见 [安装故障排查](docs/TROUBLESHOOTING.md)。
 
 ## 快速安装
 
@@ -43,12 +43,12 @@ Set-Location SuSu-DNS-Hosting
 
 Linux：
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/bootstrap.sh | sudo bash
+tmp="$(mktemp)" && curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 300 -o "$tmp" https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/bootstrap.sh && sudo bash "$tmp"; rc=$?; rm -f "$tmp"; exit "$rc"
 ```
 
 Windows 管理员 PowerShell：
 ```powershell
-irm https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/bootstrap.ps1 | iex
+$u="https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/scripts/bootstrap.ps1"; $p=Join-Path $env:TEMP "susu-dns-bootstrap.ps1"; for($i=1;$i -le 5;$i++){try{Invoke-WebRequest -UseBasicParsing -Uri $u -OutFile $p -TimeoutSec 180; break}catch{if($i -eq 5){throw}; Start-Sleep -Seconds (5*$i)}}; if(!(Test-Path $p)){throw "Bootstrap download failed"}; & $p
 ```
 
 ### 安装完成后
