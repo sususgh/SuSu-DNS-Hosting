@@ -86,7 +86,7 @@ refresh_file() {
   fi
   mv "$temp_file" "$target"
 }
-for relative in scripts/prepare-debian.sh scripts/install.sh compose.yaml app/Dockerfile .env.example; do
+for relative in scripts/bootstrap.sh scripts/prepare-debian.sh scripts/install.sh compose.yaml app/Dockerfile .env.example; do
   refresh_file "$relative"
 done
 
