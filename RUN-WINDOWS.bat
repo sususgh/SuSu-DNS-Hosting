@@ -10,6 +10,12 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+docker info >nul 2>&1
+if errorlevel 1 (
+  echo Docker Desktop is not ready. Start it, then rerun RUN-WINDOWS.bat.
+  pause
+  exit /b 1
+)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\install.ps1"
 if errorlevel 1 (
   echo Installation failed. Read the error above.
