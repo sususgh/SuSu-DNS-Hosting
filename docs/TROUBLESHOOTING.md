@@ -5,7 +5,7 @@
 旧版 Linux/Windows bootstrap 脚本在源码下载并解压后，会先检查目标目录是否存在。若后续 Docker 环境准备、镜像下载或容器启动失败，项目目录仍然保留；旧脚本第二次运行时却直接退出，因此无法从已下载的目录继续。这是安装器的确定性缺陷。
 
 新版脚本已改为：
-- 检测到完整项目目录时进入恢复模式，跳过源码重复下载。
+- 检测到完整项目目录时进入恢复模式，跳过完整源码包下载，并只刷新安装脚本、Compose 文件和 API Dockerfile。原文件不同会备份为 `.pre-bootstrap`。
 - GitHub 源码下载增加重试、备用下载地址和压缩包校验。
 - Linux 和 Windows 安装日志落盘。
 - Docker 镜像拉取与 API 镜像构建最多重试 4 次。
@@ -52,7 +52,7 @@ sudo ss -lntup | grep -E '(:53[[:space:]]|:53$)' || true
 - 项目已创建：`C:\\ProgramData\\SuSuDNSHosting\\logs\\bootstrap.log`
 - 项目尚未创建：`C:\\ProgramData\\SuSuDNSHosting-logs\\bootstrap.log`
 
-启动 Docker Desktop 并等待 Engine 就绪，然后重新执行 README 中同一条 PowerShell 一键命令。新版脚本会复用 `C:\\ProgramData\\SuSuDNSHosting`，不会因为目录存在就拒绝继续。
+启动 Docker Desktop 并等待 Engine 就绪，然后重新执行 README 中同一条 PowerShell 一键命令。新版脚本会复用 `C:\\ProgramData\\SuSuDNSHosting`，刷新安装所需文件并备份原有自定义版本，不会因为目录存在就拒绝继续。
 
 如果项目源码已经下载，可管理员 PowerShell 执行：
 
