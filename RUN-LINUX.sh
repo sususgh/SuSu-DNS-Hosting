@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 cd "$(dirname "$0")"
-echo "SuSu DNS - Linux host preparation"
-echo "This prepares Docker prerequisites only."
-echo "It does NOT install the SuSu DNS application."
-echo
-exec bash scripts/prepare-debian.sh
+echo "SuSu DNS - Linux installation"
+if ! command -v docker >/dev/null 2>&1; then
+  bash scripts/prepare-debian.sh
+fi
+exec bash scripts/install.sh
