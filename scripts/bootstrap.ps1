@@ -57,7 +57,7 @@ try {
   if (-not (Get-Command docker.exe -ErrorAction SilentlyContinue) -and -not (Get-Command docker -ErrorAction SilentlyContinue)) {
     Write-Warning "Docker Desktop 安装流程已启动/完成，但命令行尚不可用。请启动 Docker Desktop，必要时重启 Windows，然后重新运行同一条一键命令。"
     Write-Host "项目源码已保存在：$Dest；重试会从这里继续，不会重新下载。"
-    exit 0
+    return
   }
 
   Set-Location $Dest
