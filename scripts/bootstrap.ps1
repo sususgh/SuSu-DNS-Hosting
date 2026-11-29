@@ -48,6 +48,37 @@ try {
     if (-not $Downloaded) { throw "GitHub 源码包多次下载失败。请检查网络、代理、DNS 或防火墙；日志：$Log" }
   }
 
+  # Refresh installer/runtime manifests from current main, while preserving .env and data volumes.
+  $RelativeFiles = @("scripts/install.ps1", "scripts/prepare-windows.ps1", "compose.yaml", "app/Dockerfile", ".env.example")
+  foreach ($Relative in $RelativeFiles) {
+    $Target = Join-Path $Dest $Relative
+    $Parent = Split-Path -Parent $Target
+    New-Item -ItemType Directory -Force -Path $Parent | Out-Null
+    $TempFile = "$Target.bootstrap-download"
+    $Url = "https://raw.githubusercontent.com/sususgh/SuSu-DNS-Hosting/main/$Relative"
+    $Updated = $false
+    for ($Attempt = 1; $Attempt -le 5; $Attempt++) {
+      try {
+        Write-Host "[更新安装文件] $Relative（尝试 $Attempt/5）"
+        Remove-Item $TempFile -Force -ErrorAction SilentlyContinue
+        Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $TempFile -TimeoutSec 180
+        if ((Get-Item $TempFile).Length -le 0) { throw "下载到空文件：$Relative" }
+        if ((Test-Path $Target) -and ((Get-FileHash $Target).Hash -ne (Get-FileHash $TempFile).Hash)) {
+          $Backup = "$Target.pre-bootstrap"
+          if (-not (Test-Path $Backup)) { Copy-Item $Target $Backup }
+          Write-Host "[备份] 原文件保存在 $Backup"
+        }
+        Move-Item -Force $TempFile $Target
+        $Updated = $true
+        break
+      } catch {
+        Write-Warning ("更新 $Relative 失败：" + $_.Exception.Message)
+        if ($Attempt -lt 5) { Start-Sleep -Seconds ([Math]::Min(20, $Attempt * 3)) }
+      }
+    }
+    if (-not $Updated) { throw "无法更新安装文件 $Relative。请检查 raw.githubusercontent.com 网络连通性；日志：$Log" }
+  }
+
   if (-not (Get-Command docker.exe -ErrorAction SilentlyContinue) -and -not (Get-Command docker -ErrorAction SilentlyContinue)) {
     Write-Host "[环境] 未检测到 Docker，运行 Docker Desktop 环境准备。" -ForegroundColor Yellow
     & (Join-Path $Dest "scripts/prepare-windows.ps1")
