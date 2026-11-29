@@ -46,7 +46,7 @@ else
       --retry-delay 4 --retry-max-time 180 \
       --output "$ARCHIVE.part" "$url"; then
       mv "$ARCHIVE.part" "$ARCHIVE"
-      if tar -tzf "$ARCHIVE" >/dev/null 2>&1 && tar -tzf "$ARCHIVE" | grep -Fxq 'SuSu-DNS-Hosting-main/compose.yaml'; then
+      if tar -tzf "$ARCHIVE" > "$TMP/archive.list" 2>/dev/null && grep -Fxq 'SuSu-DNS-Hosting-main/compose.yaml' "$TMP/archive.list"; then
         downloaded=1
         break
       fi
