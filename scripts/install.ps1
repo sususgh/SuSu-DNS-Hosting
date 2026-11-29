@@ -4,6 +4,8 @@ $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Root
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw "Docker CLI not found. Run scripts/prepare-windows.ps1 first." }
 docker compose version
+docker info | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Docker Engine is not running. Start Docker Desktop and retry." }
 if (-not (Test-Path ".env")) {
   Copy-Item ".env.example" ".env"
   $lines = Get-Content ".env"
