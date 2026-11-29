@@ -35,4 +35,5 @@ def test_windows_bootstrap_can_resume_existing_project():
     assert '[恢复模式]' in source
     assert 'for ($Attempt = 1; $Attempt -le 5; $Attempt++)' in source
     assert '$RelativeFiles' in source
+    assert 'scripts/bootstrap.ps1' in source
     assert '.pre-bootstrap' in source
