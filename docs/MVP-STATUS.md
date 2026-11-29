@@ -7,9 +7,9 @@
 - Web 控制台：管理员令牌登录、区域列表、创建/删除区域、提交 DNS RRset。
 - API：健康检查、区域管理、记录写入。
 - Linux/Windows 安装、状态检查和数据库备份脚本。
-- GitHub Actions：Python 语法检查和 Compose 配置检查。
+- GitHub Actions：Python 语法、DNS 输入校验、安装器恢复逻辑、Bash/PowerShell 脚本语法、Compose 配置和 API 镜像构建检查。
 
-## 未完成与限制
+## 安装可靠性改进\n- 一键安装支持中断后重试：已下载项目目录可直接恢复，不会因目录存在而拒绝继续。\n- GitHub 源码下载、Docker 镜像拉取和 API 镜像构建带有限次重试。\n- Linux/Windows 安装日志持久化；容器启动失败时自动输出服务状态与近期日志。\n- Python 包索引可通过 PIP_INDEX_URL 配置；不自动替换 Docker 镜像仓库。\n\n## 未完成与限制
 - 单管理员令牌模式；尚无注册、OAuth、RBAC、团队管理。
 - 尚无 DNSSEC 生命周期管理、TSIG 主从同步、AXFR/IXFR 自动编排和全球节点调度。
 - 网站托管（ZIP/Git 构建、隔离构建、对象存储、证书和回滚）尚未实现。
